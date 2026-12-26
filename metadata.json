@@ -1,0 +1,6 @@
+{
+  "name": "چشمه",
+  "description": "ردیاب روزانه عادت‌ها و نوشیدن آب با طراحی متریال ۳، ثبت تک‌لمسی، حلقه‌های استمرار هفتگی و یادآورهای قابل تنظیم",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

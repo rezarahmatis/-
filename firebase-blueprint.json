@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Per-user hydration goals and daily preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "hydrationGoalMl": {
+          "type": "integer",
+          "description": "Daily hydration goal in milliliters (500 to 6000)."
+        },
+        "defaultCupMl": {
+          "type": "integer",
+          "description": "Default single-tap cup volume in milliliters (50 to 1500)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "hydrationGoalMl", "defaultCupMl", "createdAt", "updatedAt"]
+    },
+    "Habit": {
+      "title": "Habit",
+      "description": "A user-defined daily habit tracked with one-tap check-ins.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Habit display title in Persian or any language (1 to 80 chars)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["HEALTH", "MINDFULNESS", "FITNESS", "LEARNING", "NUTRITION", "SLEEP"],
+          "description": "Habit category identifier."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["WATER", "WALK", "BOOK", "MEDITATE", "RUN", "SLEEP", "LEAF", "STAR"],
+          "description": "Icon identifier rendered in UI."
+        },
+        "colorKey": {
+          "type": "string",
+          "enum": ["TURQUOISE", "BOTANICAL", "AMBER", "POMEGRANATE", "COBALT", "PLUM"],
+          "description": "Accent color token for the habit."
+        },
+        "targetDaysPerWeek": {
+          "type": "integer",
+          "description": "Weekly target days (1 to 7)."
+        },
+        "archived": {
+          "type": "boolean",
+          "description": "Whether the habit is archived."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "category",
+        "iconKey",
+        "colorKey",
+        "targetDaysPerWeek",
+        "archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Daily habit completion set and hydration records keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "ISO date key YYYY-MM-DD matching document ID."
+        },
+        "completedHabitIds": {
+          "type": "array",
+          "description": "Bounded list (max 50) of habit document IDs completed on this date."
+        },
+        "hydrationMl": {
+          "type": "integer",
+          "description": "Total water consumed on this date in milliliters (0 to 15000)."
+        },
+        "hydrationGoalMl": {
+          "type": "integer",
+          "description": "Snapshot of daily hydration goal in milliliters (500 to 6000)."
+        },
+        "hydrationEntries": {
+          "type": "array",
+          "description": "Bounded list (max 40) of drink log maps containing amountMl, label, and timeLabel."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "dateKey",
+        "completedHabitIds",
+        "hydrationMl",
+        "hydrationGoalMl",
+        "hydrationEntries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ReminderSchedule": {
+      "title": "ReminderSchedule",
+      "description": "Customizable hydration or habit reminder schedule.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Reminder title shown in notification (1 to 100 chars)."
+        },
+        "reminderType": {
+          "type": "string",
+          "enum": ["HYDRATION", "HABIT"],
+          "description": "Whether this reminder is for hydration or a habit."
+        },
+        "hour": {
+          "type": "integer",
+          "description": "Scheduled hour (0 to 23)."
+        },
+        "minute": {
+          "type": "integer",
+          "description": "Scheduled minute (0 to 59)."
+        },
+        "repeatIntervalHours": {
+          "type": "integer",
+          "description": "Optional hourly repeat interval (0 = once daily, 2, or 3)."
+        },
+        "activeDays": {
+          "type": "array",
+          "description": "Days of week (1=Saturday..7=Friday) when the reminder is active (1 to 7 entries)."
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether the reminder schedule is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "reminderType",
+        "hour",
+        "minute",
+        "repeatIntervalHours",
+        "activeDays",
+        "enabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User-owned hydration goal and preferences document."
+    },
+    "/users/{userId}/habits/{habitId}": {
+      "schema": { "$ref": "#/entities/Habit" },
+      "description": "User-owned daily habits."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "User-owned daily habit check-ins and hydration logs keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderSchedule" },
+      "description": "User-owned customizable reminder schedules."
+    }
+  }
+}

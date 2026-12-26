@@ -1,0 +1,256 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION HELPERS ---
+    function isValidUserSettings(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.hydrationGoalMl is int &&
+             data.hydrationGoalMl >= 500 &&
+             data.hydrationGoalMl <= 6000 &&
+             data.defaultCupMl is int &&
+             data.defaultCupMl >= 50 &&
+             data.defaultCupMl <= 1500 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidHabit(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 80 &&
+             data.category is string &&
+             data.category in ['HEALTH', 'MINDFULNESS', 'FITNESS', 'LEARNING', 'NUTRITION', 'SLEEP'] &&
+             data.iconKey is string &&
+             data.iconKey in ['WATER', 'WALK', 'BOOK', 'MEDITATE', 'RUN', 'SLEEP', 'LEAF', 'STAR'] &&
+             data.colorKey is string &&
+             data.colorKey in ['TURQUOISE', 'BOTANICAL', 'AMBER', 'POMEGRANATE', 'COBALT', 'PLUM'] &&
+             data.targetDaysPerWeek is int &&
+             data.targetDaysPerWeek >= 1 &&
+             data.targetDaysPerWeek <= 7 &&
+             data.archived is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.dateKey is string &&
+             data.dateKey == dateKey &&
+             isValidDateKey(data.dateKey) &&
+             data.completedHabitIds is list &&
+             data.completedHabitIds.size() <= 50 &&
+             (data.completedHabitIds.size() == 0 || data.completedHabitIds[0] is string) &&
+             data.hydrationMl is int &&
+             data.hydrationMl >= 0 &&
+             data.hydrationMl <= 15000 &&
+             data.hydrationGoalMl is int &&
+             data.hydrationGoalMl >= 500 &&
+             data.hydrationGoalMl <= 6000 &&
+             data.hydrationEntries is list &&
+             data.hydrationEntries.size() <= 40 &&
+             (data.hydrationEntries.size() == 0 || data.hydrationEntries[0] is map) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidReminderSchedule(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 100 &&
+             data.reminderType is string &&
+             data.reminderType in ['HYDRATION', 'HABIT'] &&
+             data.hour is int &&
+             data.hour >= 0 &&
+             data.hour <= 23 &&
+             data.minute is int &&
+             data.minute >= 0 &&
+             data.minute <= 59 &&
+             data.repeatIntervalHours is int &&
+             data.repeatIntervalHours in [0, 2, 3] &&
+             data.activeDays is list &&
+             data.activeDays.size() >= 1 &&
+             data.activeDays.size() <= 7 &&
+             data.activeDays[0] is int &&
+             data.enabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER SETTINGS DOCUMENT ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'hydrationGoalMl', 'defaultCupMl', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'hydrationGoalMl', 'defaultCupMl', 'createdAt', 'updatedAt']) &&
+                       isValidUserSettings(incoming(), userId);
+
+      allow update: if isValidUserSettings(incoming(), userId) &&
+                       isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['hydrationGoalMl', 'defaultCupMl', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- HABITS SUBCOLLECTION ---
+      match /habits/{habitId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(habitId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(habitId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'category', 'iconKey', 'colorKey',
+                           'targetDaysPerWeek', 'archived', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'category', 'iconKey', 'colorKey',
+                           'targetDaysPerWeek', 'archived', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidHabit(incoming(), userId);
+
+        allow update: if isValidHabit(incoming(), userId) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(habitId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit habit details
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'category', 'iconKey', 'colorKey', 'targetDaysPerWeek', 'updatedAt'
+                           ]) ||
+                           // Action: Archive or unarchive habit
+                           incoming().diff(existing()).affectedKeys().hasOnly(['archived', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(habitId);
+      }
+
+      // --- DAILY LOGS SUBCOLLECTION (KEYED BY YYYY-MM-DD) ---
+      match /dailyLogs/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidDateKey(dateKey) &&
+                         incoming().keys().hasAll([
+                           'userId', 'dateKey', 'completedHabitIds', 'hydrationMl',
+                           'hydrationGoalMl', 'hydrationEntries', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'dateKey', 'completedHabitIds', 'hydrationMl',
+                           'hydrationGoalMl', 'hydrationEntries', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyLog(incoming(), userId, dateKey);
+
+        allow update: if isValidDailyLog(incoming(), userId, dateKey) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidDateKey(dateKey) &&
+                         incoming().userId == existing().userId &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Toggle habit check-in
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completedHabitIds', 'updatedAt']) ||
+                           // Action: Log or undo hydration
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'hydrationMl', 'hydrationGoalMl', 'hydrationEntries', 'updatedAt'
+                           ]) ||
+                           // Action: Sync daily hydration goal snapshot
+                           incoming().diff(existing()).affectedKeys().hasOnly(['hydrationGoalMl', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+      }
+
+      // --- REMINDER SCHEDULES SUBCOLLECTION ---
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'reminderType', 'hour', 'minute',
+                           'repeatIntervalHours', 'activeDays', 'enabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'reminderType', 'hour', 'minute',
+                           'repeatIntervalHours', 'activeDays', 'enabled', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidReminderSchedule(incoming(), userId);
+
+        allow update: if isValidReminderSchedule(incoming(), userId) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           // Action: Edit reminder configuration
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'title', 'reminderType', 'hour', 'minute', 'repeatIntervalHours', 'activeDays', 'enabled', 'updatedAt'
+                           ]) ||
+                           // Action: Toggle reminder on/off
+                           incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}

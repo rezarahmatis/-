@@ -1,0 +1,119 @@
+<resources>
+    <string name="app_name">چشمه</string>
+    <string name="app_tagline">همراه روزانه عادت‌های سالم و نوشیدن آب</string>
+
+    <!-- Navigation -->
+    <string name="nav_today">امروز</string>
+    <string name="nav_hydration">آبرسانی</string>
+    <string name="nav_streaks">استمرار</string>
+    <string name="nav_reminders">یادآورها</string>
+
+    <!-- Auth -->
+    <string name="auth_title">به چشمه خوش آمدید</string>
+    <string name="auth_subtitle">عادت‌های روزانه‌تان را با یک لمس ثبت کنید، آب کافی بنوشید و حلقه‌های استمرار هفتگی خود را کامل کنید.</string>
+    <string name="auth_sign_in_google">ورود با حساب گوگل</string>
+    <string name="auth_signing_in">در حال اتصال…</string>
+    <string name="auth_feature_one_tap">ثبت تک‌لمسی عادت‌ها و آب</string>
+    <string name="auth_feature_rings">حلقه‌های استمرار هفتگی</string>
+    <string name="auth_feature_reminders">یادآورهای هوشمند و قابل تنظیم</string>
+    <string name="auth_sign_out">خروج از حساب</string>
+    <string name="auth_sign_out_confirm_title">خروج از حساب کاربری؟</string>
+    <string name="auth_sign_out_confirm_body">اطلاعات شما در فضای ابری ذخیره می‌ماند و هر زمان می‌توانید دوباره وارد شوید.</string>
+    <string name="auth_error_no_activity">امکان اجرای ورود گوگل در این صفحه وجود ندارد.</string>
+    <string name="auth_error_missing_config">تنظیمات ورود با گوگل یافت نشد.</string>
+    <string name="auth_error_generic">ورود با گوگل ناموفق بود. لطفاً دوباره تلاش کنید.</string>
+
+    <!-- Common -->
+    <string name="action_save">ذخیره</string>
+    <string name="action_cancel">انصراف</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_edit">ویرایش</string>
+    <string name="action_add">افزودن</string>
+    <string name="action_retry">تلاش مجدد</string>
+    <string name="action_close">بستن</string>
+    <string name="loading_data">در حال بارگذاری اطلاعات…</string>
+    <string name="error_load_failed">خطا در دریافت اطلاعات</string>
+
+    <!-- Today / Habits -->
+    <string name="today_greeting_morning">صبح بخیر</string>
+    <string name="today_greeting_afternoon">ظهر بخیر</string>
+    <string name="today_greeting_evening">عصر بخیر</string>
+    <string name="today_greeting_night">شب بخیر</string>
+    <string name="today_weekly_overview">روند هفته جاری</string>
+    <string name="today_hydration_quick">آبرسانی امروز</string>
+    <string name="today_habits_title">عادت‌های امروز</string>
+    <string name="today_add_habit">عادت جدید</string>
+    <string name="today_empty_habits_title">هنوز عادتی ثبت نشده است</string>
+    <string name="today_empty_habits_subtitle">اولین عادت روزانه‌تان را بسازید یا از پیشنهادهای آماده شروع کنید.</string>
+    <string name="today_starter_habits_button">افزودن عادت‌های پیشنهادی</string>
+    <string name="habit_dialog_new_title">ایجاد عادت جدید</string>
+    <string name="habit_dialog_edit_title">ویرایش عادت</string>
+    <string name="habit_name_label">عنوان عادت</string>
+    <string name="habit_name_hint">مثلاً: مطالعه ۲۰ دقیقه، پیاده‌روی، مدیتیشن</string>
+    <string name="habit_category_label">دسته‌بندی</string>
+    <string name="habit_color_label">رنگ نشانگر</string>
+    <string name="habit_target_days_label">هدف روزانه در هفته</string>
+    <string name="habit_delete_confirm_title">حذف عادت؟</string>
+    <string name="habit_delete_confirm_body">این عادت و تاریخچه ثبت آن حذف خواهد شد.</string>
+    <string name="habit_check_cd">ثبت انجام عادت</string>
+    <string name="habit_checked_cd">عادت انجام شده است</string>
+
+    <!-- Hydration -->
+    <string name="hydration_title">نوشیدن آب روزانه</string>
+    <string name="hydration_goal_label">هدف روزانه</string>
+    <string name="hydration_remaining">باقی‌مانده تا هدف</string>
+    <string name="hydration_goal_reached">آفرین! هدف آب امروز کامل شد</string>
+    <string name="hydration_quick_add">ثبت سریع با یک لمس</string>
+    <string name="hydration_today_logs">ثبت‌های امروز</string>
+    <string name="hydration_empty_logs">امروز هنوز نوشیدنی ثبت نکرده‌اید. با یک لمس اولین لیوان را ثبت کنید!</string>
+    <string name="hydration_edit_goal">تغییر هدف آب</string>
+    <string name="hydration_goal_dialog_title">تنظیم هدف روزانه آب</string>
+    <string name="hydration_goal_dialog_subtitle">مقدار پیشنهادی روزانه بین ۱۵۰۰ تا ۳۵۰۰ میلی‌لیتر است.</string>
+    <string name="hydration_undo_last">لغو آخرین ثبت</string>
+    <string name="hydration_custom_amount">مقدار دلخواه</string>
+    <string name="hydration_unit_ml">میلی‌لیتر</string>
+    <string name="hydration_unit_liter">لیتر</string>
+    <string name="hydration_glass">لیوان</string>
+    <string name="hydration_bottle">بطری</string>
+    <string name="hydration_cup">فنجان</string>
+
+    <!-- Streaks -->
+    <string name="streaks_title">حلقه‌های استمرار هفتگی</string>
+    <string name="streaks_current_streak">استمرار فعلی</string>
+    <string name="streaks_best_streak">بهترین رکورد</string>
+    <string name="streaks_weekly_score">امتیاز هفته</string>
+    <string name="streaks_ring_legend_habits">حلقه بیرونی: عادت‌ها</string>
+    <string name="streaks_ring_legend_hydration">حلقه میانی: آبرسانی</string>
+    <string name="streaks_days_unit">روز</string>
+    <string name="streaks_per_habit_title">عملکرد هفتگی هر عادت</string>
+    <string name="streaks_hydration_week_title">نمودار آبرسانی ۷ روز اخیر</string>
+    <string name="streaks_day_perfect">روز کامل</string>
+
+    <!-- Reminders -->
+    <string name="reminders_title">برنامه یادآورها</string>
+    <string name="reminders_subtitle">زمان‌بندی اعلان برای نوشیدن آب و یادآوری عادت‌ها</string>
+    <string name="reminders_add">یادآور جدید</string>
+    <string name="reminders_permission_title">فعال‌سازی اعلان‌ها</string>
+    <string name="reminders_permission_body">برای دریافت یادآورهای به‌موقع نوشیدن آب و عادت‌ها، دسترسی اعلان را فعال کنید.</string>
+    <string name="reminders_permission_button">اجازه ارسال اعلان</string>
+    <string name="reminders_empty_title">هنوز یادآوری تنظیم نشده است</string>
+    <string name="reminders_empty_subtitle">یادآور صبحگاهی آب یا عادت‌های شبانه اضافه کنید تا هیچ روزی را از دست ندهید.</string>
+    <string name="reminders_preset_button">افزودن یادآورهای پیشنهادی</string>
+    <string name="reminder_dialog_new_title">ایجاد یادآور جدید</string>
+    <string name="reminder_dialog_edit_title">ویرایش یادآور</string>
+    <string name="reminder_title_label">عنوان یادآور</string>
+    <string name="reminder_title_hint">مثلاً: وقت نوشیدن یک لیوان آب!</string>
+    <string name="reminder_type_label">نوع یادآور</string>
+    <string name="reminder_type_hydration">آبرسانی</string>
+    <string name="reminder_type_habit">عادت روزانه</string>
+    <string name="reminder_time_label">ساعت یادآور</string>
+    <string name="reminder_days_label">روزهای تکرار</string>
+    <string name="reminder_interval_label">تکرار ساعتی (اختیاری)</string>
+    <string name="reminder_interval_once">یک‌بار در روز</string>
+    <string name="reminder_interval_every_2h">هر ۲ ساعت</string>
+    <string name="reminder_interval_every_3h">هر ۳ ساعت</string>
+    <string name="reminder_channel_name">یادآورهای چشمه</string>
+    <string name="reminder_channel_desc">اعلان‌های برنامه‌ریزی‌شده برای نوشیدن آب و عادت‌های روزانه</string>
+    <string name="reminder_test_button">ارسال اعلان آزمایشی</string>
+    <string name="reminder_test_sent">اعلان آزمایشی ارسال شد</string>
+</resources>
